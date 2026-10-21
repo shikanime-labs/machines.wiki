@@ -31,15 +31,6 @@ No bypass: a PR that hasn't cleared the ruleset gates stays blocked regardless o
 
 Commits are DCO- and GPG-signed; when pushing via git, add a `Reviewed-by:` trailer.
 
-## PR Comment Commands
-
-`commands.yaml` turns PR comments into automation. The Automata operator app signs the commits:
-
-- `.rebase` — rebase the PR branch onto its base, GPG-signed
-- `.backport` — backport to a release branch, GPG-signed
-- `.close` — close the PR
-- `.run` — trigger the PR's runnable automation
-
 On stacked PRs only `gh stack merge` lands the stack — never `gh pr merge` on a stacked PR, and
 never force-push stack branches. After merge, rename or dependency sweeps ripple into
 [Operations](Operations) and [Architecture](Architecture).
