@@ -29,7 +29,6 @@ For context, the CI shape under `.github/workflows/`:
   on non-draft, non-fork PRs
 - `nix.yaml` — reusable. It runs `nix flake check --accept-flake-config --no-pure-eval`. CI uses
   these flags because pure eval fails on the comin / Nix access-token wiring.
-- `commands.yaml` — `.rebase` / `.backport` / `.close` / `.run` comment commands on PRs
 - `release.yaml` — push to `main`, release branches, or tags
 - `wakabox.yaml` — daily WakaTime gist cron
 
