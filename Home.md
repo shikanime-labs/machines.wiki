@@ -6,9 +6,6 @@ Technical documentation for [shikanime-labs/machines](https://github.com/shikani
 the Nix flake that configures the whole fleet (NixOS, nix-darwin, WSL targets) with flake-parts,
 sops-nix secrets, comin deployment, and shared Home Manager modules.
 
-In-repo [docs/](https://github.com/shikanime-labs/machines/tree/main/docs) stays canonical for
-topic guides; this wiki links them and carries only developer-facing process.
-
 ## Architecture
 
 - [Architecture](Architecture) — Fleet layout: hosts vs shared profiles, flake module tree, hardware composition, secrets and deployment wiring.
@@ -16,7 +13,18 @@ topic guides; this wiki links them and carries only developer-facing process.
 ## Operations
 
 - [Operations](Operations) — CI un-stick (cancel the run, push an empty commit), host rename sweeps, and how automation lands on the fleet.
+- [Network Interface Configuration](network-interfaces) — Network interface configuration across the fleet.
+- [Network Performance Remediation](network-performance-remediation) — Switching Flannel to host-gw to fix network performance.
+- [Local Inference](inference) — Local llama.cpp RPC inference setup on the Strix Halo nodes.
 
 ## Process
 
 - [Process](Process) — Merge process: reviewer ruleset gates, squash-with-admin after maintainer LGTM, PR command workflow.
+
+## Reference
+
+- [Bitwarden Biometric Unlock](bitwarden-biometric) — How the Bitwarden desktop fingerprint-unlock path is wired on NixOS.
+- [Noctalia Plugins](noctalia-plugins) — Noctalia plugin usage and API for repo-wired plugins.
+- [nemishi NVMe Probe Timeout](nemishi-nvme-probe) — Root cause and fix for the nemishi NVMe probe timeout.
+- [Stopping the raspberrypi-firmware spam](nemishi-firmware-spam) — Silencing the raspberrypi-firmware download spam on nemishi.
+- [Raspberry Pi 5 NixOS Boot](rpi5-nixos) — Raspberry Pi 5 NixOS boot research and solution.

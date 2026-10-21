@@ -7,6 +7,16 @@
 
 **Operations**
 - [Operations](Operations)
+- [Network Interfaces](network-interfaces)
+- [Network Performance](network-performance-remediation)
+- [Local Inference](inference)
 
 **Process**
 - [Process](Process)
+
+**Reference**
+- [Bitwarden Biometric](bitwarden-biometric)
+- [Noctalia Plugins](noctalia-plugins)
+- [nemishi NVMe Probe](nemishi-nvme-probe)
+- [rp Firmware Spam](nemishi-firmware-spam)
+- [Raspberry Pi 5 Boot](rpi5-nixos)
