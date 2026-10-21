@@ -1,10 +1,10 @@
 <!-- owner Automata | zone technical | Noctalia plugin usage and API for repo-wired plugins. -->
-# Noctalia Plugins — Usage & API
+# Noctalia Plugins Usage and API
 
 How Noctalia plugins are wired in this repo and how to operate the plugins we
 enable.
 
-## How plugins are managed
+## Plugin Management
 
 Noctalia loads plugins from _sources_. `github:noctalia-dev/official-plugins` is
 a default auto-seeded source, so **you do not declare a source** to use an
@@ -15,11 +15,11 @@ Plugins run on the **Launcher** and other Noctalia surfaces. They are not Nix
 packages; they are fetched and executed by the Noctalia runtime on the target
 host at activation time.
 
-## How this repo enables a plugin
+## Plugin Enablement
 
 Plugins are enabled through the Home Manager `programs.noctalia.settings`
 attrset. The Nix TOML renderer emits exactly what Noctalia's
-`config_service.cpp` parser expects (`[plugins] enabled=[...]`):
+`config_service.cpp` parser expects: `[plugins] enabled=[...]`.
 
 ```nix
 # modules/home/graphical.nix  (shared home module for graphical Linux hosts)
@@ -36,7 +36,7 @@ The id is `<source-namespace>/<plugin-id>` — `noctalia/` is the official sourc
 namespace. After a rebuild/switch, the plugin is live; no restart of the session
 shell is required for launcher providers.
 
-## Translator plugin (`noctalia/translator`)
+## The `noctalia/translator` Plugin
 
 Translates text from the launcher via Google Translate's public endpoint.
 `plugin_api = 3`, compatible with Noctalia 5.0.
@@ -50,15 +50,15 @@ Open the launcher and type:
 /tr hello world            →  translated to the configured default target
 ```
 
-- First word is a recognized language (code or alias) → used as the target.
-- Otherwise the whole query is translated to `target_lang` (default `en`).
+- If the first word is a recognized language code or alias, it becomes the target.
+- Otherwise the whole query is translated to `target_lang`, which defaults to `en`.
 - Press **Enter** on a result to copy it to the clipboard.
 - Results are cached per `target|text` for the session; re-queries are instant.
 - 300 ms debounce waits for typing to settle before calling Google.
 
 Supported language aliases include
 `ar cs de el en es fa fi fr he hi hu id it ja ko nl no pl pt ro ru sv tr uk vi zh`
-(plus their localized names); any other 2–3 letter token is passed through to
+plus their localized names. Any other 2–3 letter token is passed through to
 Google as an ISO code.
 
 ### Settings
@@ -68,29 +68,29 @@ Google as an ISO code.
 | `target_lang` | string | `en`    | Fallback target when no lang is given. |
 
 Override per host in `hosts/<host>/users/<user>/home-configuration.nix`:
-`programs.noctalia.settings.plugins.target_lang = "ja";` (exact key path depends
-on how the attrset is merged — prefer setting it in the shared module or with
-`mkMerge`).
+`programs.noctalia.settings.plugins.target_lang = "ja";`. The exact key path depends
+on how the attrset is merged. Prefer setting it in the shared module or with
+`mkMerge`.
 
 ### Troubleshooting
 
 - **"Connection error — is the network up?"** — the host cannot reach
   `translate.google.com`. The plugin calls
   `https://translate.google.com/translate_a/single?client=gtx&...`. Permit
-  outbound HTTPS egress to that host at the firewall/proxy layer (runtime
-  concern, not a Nix build concern).
+  outbound HTTPS egress to that host at the firewall/proxy layer. That is a runtime
+  concern, not a Nix build concern.
 - **No `/tr` results at all** — confirm `plugins.enabled` includes
   `noctalia/translator` and that the change was switched in
-  (`home-manager switch` / rebuild). Check `noctalia config validate` on the
-  Linux host (the binary is Linux/Wayland only; it cannot run on macOS).
+  `home-manager switch` or a rebuild. Check `noctalia config validate` on the
+  Linux host. The binary is Linux/Wayland only and cannot run on macOS.
 - **Wrong language** — the first word was parsed as a language. Quote/lead with
   the intended target, or rely on the default.
 - **Stale translation** — the in-session cache key is `target|text`; changing
   only the target reuses the cache. Restart the shell session to clear it.
 
-## Plugin API reference
+## Plugin API Reference
 
-### Manifest — `plugin.toml`
+### The `plugin.toml` Manifest
 
 Top-level keys:
 
@@ -99,7 +99,7 @@ Top-level keys:
 | `id`           | string   | `<namespace>/<id>`, unique.                  |
 | `name`         | string   | Display name.                                |
 | `version`      | string   | Semver.                                      |
-| `plugin_api`   | int      | Framework API contract version (we use `3`). |
+| `plugin_api`   | int      | Framework API contract version. This catalog uses `3`. |
 | `author`       | string   |                                              |
 | `license`      | string   |                                              |
 | `dependencies` | string[] | Other plugin ids required.                   |
@@ -112,11 +112,11 @@ Top-level keys:
 | Key                        | Type   | Notes                                          |
 | -------------------------- | ------ | ---------------------------------------------- |
 | `id`                       | string | Provider id.                                   |
-| `entry`                    | string | Lua entry file (e.g. `translator.luau`).       |
-| `prefix`                   | string | Trigger token (e.g. `tr` → `/tr`).             |
+| `entry`                    | string | Lua entry file, for example `translator.luau`.       |
+| `prefix`                   | string | Trigger token, for example `tr` → `/tr`.             |
 | `glyph`                    | string | Icon glyph.                                    |
 | `include_in_global_search` | bool   | Whether it shows in the global search results. |
-| `debounce_ms`              | int    | Wait before firing `onQuery` (typing settle).  |
+| `debounce_ms`              | int    | Wait before firing `onQuery` so typing settles.  |
 
 `[[setting]]` — user-tunable config:
 
@@ -128,7 +128,7 @@ Top-level keys:
 | `description_key` | string | i18n key for the description.                  |
 | `default`         | any    | Default value when unset.                      |
 
-### Lua runtime API
+### Lua Runtime API
 
 A launcher provider exposes two callbacks and uses the `noctalia.*` /
 `launcher.*` namespaces:
@@ -149,12 +149,12 @@ function onActivate(id)
 end
 ```
 
-Runtime helpers used by the translator (representative of the API surface):
+Runtime helpers used by the translator, representative of the API surface:
 
 | Call                                   | Purpose                                     |
 | -------------------------------------- | ------------------------------------------- |
 | `noctalia.getConfig(key)`              | Read a `[[setting]]` value.                 |
-| `noctalia.http({ url = u }, cb)`       | Async GET; `cb({ ok = bool, body = str })`. |
+| `noctalia.http({ url = u }, cb)`       | Async GET. The callback is `cb({ ok = bool, body = str })`. |
 | `noctalia.json.decode(str)`            | Parse JSON.                                 |
 | `noctalia.string.urlEncode(s)`         | URL-encode a query/path segment.            |
 | `noctalia.string.trim(s)`              | Trim whitespace.                            |
@@ -162,12 +162,12 @@ Runtime helpers used by the translator (representative of the API surface):
 | `noctalia.notify(title, body)`         | Show a desktop notification.                |
 | `launcher.setResults(query, rows)`     | Render result rows.                         |
 
-Row fields: `id` (string, returned to `onActivate`), `title`, `subtitle`,
-`glyph`, and optional `presentation` (`"detail"` shows the subtitle
-prominently). Use a `glyph` of `"loader"` for an in-flight state and
+Row fields: `id` as a string returned to `onActivate`, plus `title`, `subtitle`,
+`glyph`, and optional `presentation`. A `presentation` of `"detail"` shows the subtitle
+prominently. Use a `glyph` of `"loader"` for an in-flight state and
 `"alert-triangle"` for errors.
 
-## Enabling more plugins
+## Enabling More Plugins
 
 Enable any official plugin the same way: add the id to
 `programs.noctalia.settings.plugins.enabled`. No source declaration is needed

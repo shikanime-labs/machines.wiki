@@ -1,22 +1,22 @@
 <!-- owner Automata | zone technical | How the Bitwarden desktop fingerprint-unlock path is wired on NixOS. -->
-# Bitwarden Biometric (Fingerprint) Unlock on NixOS
+# Bitwarden Biometric Unlock on NixOS
 
-How the fingerprint-unlock path for the Bitwarden desktop app is wired on
-graphical NixOS hosts (currently `nixtar`), and how to enroll, use, and
-troubleshoot it.
+This page covers how the fingerprint-unlock path for the Bitwarden desktop app is wired on
+graphical NixOS hosts, and how to enroll, use, and troubleshoot it. The current graphical host is
+`nixtar`.
 
-## What this enables
+## System Authentication Unlock
 
 Bitwarden's desktop app can unlock with **system authentication** — a
-fingerprint (via `fprintd`/`pam_fprintd`) or the account password, surfaced
-through the in-session polkit agent (Noctalia) instead of Bitwarden's own master
+fingerprint through `fprintd`/`pam_fprintd` or the account password. The
+in-session polkit agent Noctalia surfaces the gate instead of Bitwarden's own master
 password prompt. The SSH agent socket that Bitwarden exposes is also relocated
 off `$HOME` into the XDG runtime dir.
 
-Face recognition (`howdy`) is intentionally **not** wired — `nixtar` has no IR
+Face recognition through `howdy` is intentionally **not** wired — `nixtar` has no IR
 camera.
 
-## Config chain
+## Configuration Chain
 
 All of this is declarative; once switched in, no per-host editing is needed.
 
@@ -28,18 +28,18 @@ All of this is declarative; once switched in, no per-host editing is needed.
 | Launcher plugin       | `modules/home/graphical.nix` → `programs.noctalia.settings.plugins.enabled` includes `noctalia/bitwarden`    | Surfaces Bitwarden in the Noctalia launcher / shell.                                                                                                                                                                 |
 | SSH agent socket      | `modules/nixos/users/shika.nix` → `home.sessionVariables`                                                    | Points `BITWARDEN_SSH_AUTH_SOCK` and `SSH_AUTH_SOCK` at `$XDG_RUNTIME_DIR/.bitwarden-ssh-agent.sock` so the socket lives under `/run/user/$UID` instead of `$HOME` root.                                             |
 
-`security.polkit.enable` is already on for graphical hosts, as is the Noctalia
-in-session polkit agent (`programs.noctalia.settings.shell.polkit_agent`).
+`security.polkit.enable` is already on for graphical hosts. The Noctalia
+in-session polkit agent at `programs.noctalia.settings.shell.polkit_agent` is also on.
 
 Note: the polkit policy file is emitted as a Nix indented string with **no XML
 prolog**. libxml2/polkit require the `<policyconfig>` declaration at byte 0, and
 Nix indented strings keep the leading indent — so do not add a `<?xml … ?>` line
 or the policy is silently dropped.
 
-## Enrollment (one-time, per user)
+## One-Time Enrollment Per User
 
 The fingerprint must be enrolled into `fprintd` before it can satisfy any auth
-check. Enroll **as the user who will unlock Bitwarden** (not root):
+check. Enroll **as the user who will unlock Bitwarden**, not as root:
 
 ```sh
 fprintd-enroll
@@ -50,24 +50,23 @@ fprintd-enroll
 - The enrolled print is stored per-user in `fprintd`'s store and persists across
   rebuilds.
 
-## Using biometric unlock
+## Biometric Unlock Usage
 
 1. Open the Bitwarden desktop app.
 2. Go to **Settings → Security** and enable **Unlock with system
    authentication**.
-3. On the next unlock (or when an SSH key is requested through the agent), the
-   Noctalia polkit agent surfaces a gate: scan your finger, or fall back to your
-   account password.
+3. On the next unlock, or when an SSH key is requested through the agent, the Noctalia polkit
+   agent surfaces a gate. Scan your finger, or fall back to your account password.
 
 The `noctalia/bitwarden` plugin additionally exposes Bitwarden actions from the
 launcher.
 
-## SSH agent
+## SSH Agent
 
 Bitwarden's SSH agent socket is advertised via `BITWARDEN_SSH_AUTH_SOCK`, and
 `SSH_AUTH_SOCK` is pointed at the same path so normal `ssh`/`git` pick it up.
-Both resolve to `$XDG_RUNTIME_DIR/.bitwarden-ssh-agent.sock` at runtime
-(`$XDG_RUNTIME_DIR` is set by elogind/pam on login). Enable **SSH agent** in
+Both resolve to `$XDG_RUNTIME_DIR/.bitwarden-ssh-agent.sock` at runtime.
+elogind/pam sets `$XDG_RUNTIME_DIR` on login. Enable **SSH agent** in
 Bitwarden's settings to populate keys.
 
 ## Troubleshooting
@@ -75,22 +74,22 @@ Bitwarden's settings to populate keys.
 - **No fingerprint prompt at all / polkit rejects the unlock.** Confirm the
   policy file landed: `ls /etc/polkit-1/actions/com.bitwarden.Bitwarden.policy`.
   If absent after a switch, the build dropped it — most likely an XML prolog was
-  added (see the note above) or the `graphical` profile wasn't applied to the
-  host.
+  added, or the `graphical` profile wasn't applied to the host. See the note
+  above.
 - **"No fingerprints enrolled" / fingerprint not recognized.** Run
   `fprintd-enroll` as your user and re-enroll. A dirty/mis-swiped enrollment
   fails silently at the gate — re-enroll the same finger.
 - **Fingerprint works but password fallback is denied.** The `auth_self` default
   requires the _same_ user who enrolled to authenticate. Unlocking as a
   different session user won't satisfy `auth_self`.
-- **SSH agent socket missing (`No such file or directory`).** Bitwarden's SSH
+- **SSH agent socket missing with `No such file or directory`.** Bitwarden's SSH
   agent only creates the socket when **SSH agent** is enabled in Bitwarden
-  settings and the app is running/unlocked. `$XDG_RUNTIME_DIR` must be set (it
-  is, under elogind). Verify with `echo $SSH_AUTH_SOCK` in the session.
+  settings and the app is running/unlocked. `$XDG_RUNTIME_DIR` must be set, and elogind sets it.
+  Verify with `echo $SSH_AUTH_SOCK` in the session.
 - **Launcher shows no Bitwarden action.** Confirm `noctalia/bitwarden` is in
   `plugins.enabled` and the home config was switched in. Run
-  `noctalia config validate` on the Linux host (the binary is Linux/Wayland
-  only; it cannot run on macOS).
+  `noctalia config validate` on the Linux host. The binary is Linux/Wayland
+  only and cannot run on macOS.
 - **`fprintd-enroll` reports "No devices available".** The reader isn't claimed
   by the kernel — check `lsusb` / `fprintd-list` and that no other service owns
   the device. This is a hardware/driver concern, not a Nix build concern.

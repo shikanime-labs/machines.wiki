@@ -1,9 +1,9 @@
 <!-- owner Automata | zone technical | Raspberry Pi 5 NixOS boot research and solution. -->
-# Raspberry Pi 5 NixOS Boot — Research & Solution
+# Raspberry Pi 5 NixOS Boot — Research and Solution
 
 ## Problem
 
-The Raspberry Pi 5 (BCM2712) EEPROM bootloader performs an **OS check** before
+The Raspberry Pi 5 EEPROM bootloader on the BCM2712 performs an **OS check** before
 loading the kernel. When it cannot find a device-tree file matching
 `bcm2712-rpi-5-b.dtb` on the firmware partition, or when `config.txt` does not
 signal Pi 5 support, it halts with:
@@ -14,7 +14,7 @@ The installed operating system (OS) does not indicate support for Raspberry Pi 5
 Update the OS or set os_check=0 in config.txt to skip this check.
 ```
 
-This affected `nemishi` (RPi 5) when building SD images via
+This affected `nemishi`, the RPi 5 host, when building SD images via
 `sd-image-aarch64.nix` with the `nixos-hardware.nixosModules.raspberry-pi-5`
 module.
 
@@ -23,15 +23,15 @@ module.
 Two independent issues:
 
 1. **Missing DTBs in firmware partition**: The `sd-image-aarch64.nix`
-   `populateFirmwareCommands` only copies Pi 3/4 DTBs (`bcm2710`, `bcm2711`) and
-   U-Boot binaries. No Pi 5 DTBs (`bcm2712`).
+   `populateFirmwareCommands` only copies Pi 3/4 DTBs such as `bcm2710` and
+   `bcm2711`, and U-Boot binaries. It copies no Pi 5 `bcm2712` DTBs.
 
 2. **Missing `config.txt` signals**: The `config-txt-defaults.nix` in
    nixos-hardware only defines `[all]`, `[cm4]`, and `[cm5]` sections. There is
    no `[pi5]` section, no `os_check` setting, and no `arm_64bit` setting. The Pi
    5 boot ROM requires these to proceed.
 
-## Solution: Kernelboot Bootloader
+## Kernelboot Solution
 
 The current fix adopts the **kernelboot** pattern from
 [nvmd/nixos-raspberrypi](https://github.com/nvmd/nixos-raspberrypi):
@@ -58,7 +58,7 @@ The current fix adopts the **kernelboot** pattern from
 └── config.txt       # Firmware config (with arm_64bit=1, os_check=0)
 ```
 
-### Why Not `generic-extlinux-compatible`?
+### `generic-extlinux-compatible` Limitations
 
 The `generic-extlinux-compatible` boot path uses U-Boot/extlinux to load the
 kernel. The Pi 5 EEPROM `os_check` runs **before** any of that — it reads
@@ -68,9 +68,9 @@ kernel. The Pi 5 EEPROM `os_check` runs **before** any of that — it reads
 The `kernelboot` path avoids this entirely: the firmware finds `kernel.img` in
 the FAT partition and loads it directly, skipping the `os_check` validation.
 
-## Alternative Approaches Considered
+## Alternative Approaches
 
-### 1. Fix `config.txt` Only (Minimal Patch)
+### Fix `config.txt` Only
 
 Add `os_check=0` and `arm_64bit=1` to `config.txt` settings:
 
@@ -85,7 +85,7 @@ hardware.raspberry-pi.configtxt.settings.pi5 = {
 **Cons**: Still requires manual `populateFirmwareCommands` for DTBs. Fragile —
 depends on the firmware's OS check behavior not changing.
 
-### 2. Migrate Fully to `nvmd/nixos-raspberrypi`
+### Migrate Fully to `nvmd/nixos-raspberrypi`
 
 Replace nixos-hardware entirely with:
 
@@ -95,10 +95,10 @@ Replace nixos-hardware entirely with:
 - Vendor kernel from `linuxPackages_rpi5`
 
 **Pros**: Complete solution. Binary cache. Actively maintained. **Cons**: Pinned
-to `nixos-25.11` (no `nixos-unstable`). Different kernel package. Would require
+to `nixos-25.11` with no `nixos-unstable`. Different kernel package. Would require
 dropping nixos-hardware entirely.
 
-### 3. Kernelboot with nixos-hardware Kernel (Current)
+### Current Kernelboot With the nixos-hardware Kernel
 
 Keep nixos-hardware's `linux-rpi` kernel and `raspberry-pi-5` module. Override
 `populateFirmwareCommands` to use the kernelboot pattern. Override
@@ -107,12 +107,12 @@ Keep nixos-hardware's `linux-rpi` kernel and `raspberry-pi-5` module. Override
 **Pros**: Minimal external dependencies. Keeps nixos-hardware kernel. Avoids
 `os_check` entirely. Works with `nixos-unstable`. **Cons**:
 `populateFirmwareCommands` still includes Pi 3/4 defaults from
-`sd-image-aarch64.nix` (harmless but noisy).
+`sd-image-aarch64.nix`. That is harmless but noisy.
 
 ## Upstream Status
 
-- **nixos-hardware PR #1894** ("raspberry-pi: add firmware-partition install
-  module"): Approved, awaiting merge. Adds `hardware.raspberry-pi.firmware` for
+- **nixos-hardware PR #1894** for "raspberry-pi: add firmware-partition install
+  module" is approved and awaiting merge. It adds `hardware.raspberry-pi.firmware` for
   proper firmware staging. Would eventually replace the manual
   `populateFirmwareCommands` override.
 - **nixos-hardware Issue #1928**: Documents this exact bug. Created during
@@ -120,7 +120,7 @@ Keep nixos-hardware's `linux-rpi` kernel and `raspberry-pi-5` module. Override
 - **nixpkgs Issue #260754**: Upstream tracking for Pi 5 support. NixOS
   maintainers require upstream Linux + U-Boot support before official support.
 
-## Implementation Details
+## Implementation
 
 ### `config.txt` Section Rendering
 
@@ -149,11 +149,11 @@ conditional filter.
 ### `populateFirmwareCommands` Evaluation Context
 
 `populateFirmwareCommands` is evaluated at **image build time** on the target
-architecture (`aarch64-linux`). The following paths are available:
+architecture `aarch64-linux`. The following paths are available:
 
 - `config.system.build.kernel` — the kernel derivation
-- `config.system.build.initialRamdisk` — the initrd derivation (note: **not**
-  `config.system.build.initrd` — that's in `netboot.nix` only)
+- `config.system.build.initialRamdisk` — the initrd derivation. Note this is **not**
+  `config.system.build.initrd`, which exists in `netboot.nix` only
 - `config.hardware.raspberry-pi.configtxt.file` — the rendered `config.txt`
 
 ### `populateRootCommands` Override
