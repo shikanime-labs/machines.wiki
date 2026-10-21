@@ -1,0 +1,75 @@
+<!-- owner Automata | zone technical | Fleet layout: hosts vs shared profiles, flake module tree, hardware composition, secrets and deployment wiring. -->
+
+# Architecture
+
+Source: [shikanime-labs/machines](https://github.com/shikanime-labs/machines). The in-repo
+[README](https://github.com/shikanime-labs/machines#repository-layout) and
+[docs/](https://github.com/shikanime-labs/machines/tree/main/docs) are canonical; this page maps
+how the pieces fit.
+
+## Flake entry point
+
+`flake.nix` composes everything through [flake-parts](https://github.com/hercules-ci/flake-parts)
+(`flake-parts.lib.mkFlake`) and imports the glue modules under `modules/flake/`:
+
+- `modules/flake/nixos.nix` — defines every `nixosConfigurations.*` host and the `automata`
+  containerdisk/eval packages
+- `modules/flake/darwin.nix` — defines `darwinConfigurations.telsha`
+- `modules/flake/devenv.nix`, `packages.nix` — dev shell and repo tooling outputs
+
+Supported `systems`: `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`.
+
+## Hosts vs profiles
+
+**Hosts are minimal.** `hosts/<name>/configuration.nix` (or `hosts/telsha/darwin-configuration.nix`)
+sets the hostname, static networking, and imports profiles plus one hardware module — e.g.
+`hosts/kushira/configuration.nix` imports `profiles/agent.nix`, `profiles/nishir.nix`, and
+`hardware/minisforum-ms-s1.nix`, then pins its IP.
+
+**Profiles are the shared wiring.** `modules/nixos/profiles/` and `modules/darwin/profiles/` hold
+the real configuration, layered by composition:
+
+- `minimal.nix` — home-manager defaults, weekly nix gc/optimise, `system.autoUpgrade` against
+  `github:shikanime-labs/machines`
+- `base.nix` — imports `minimal`, Colemak at the OS level, flake features, sops-template nix config
+- `server.nix`, `workstation.nix`, `graphical.nix` — role layers
+- `nishir.nix` — cluster-node profile: br0 bridge, comin (GitHub + Forgejo remotes, 600 s poll),
+  node_exporter/vmagent metrics, firewall, imports `ai`/`distributed`/`forgejo`/`server`/`wifi`
+  and the `builder`/`nishir` users
+- `distributed.nix` — remote builders; `workstation.nix` deliberately omits comin
+  (workstations deploy outside the cluster)
+- `ai.nix` / `agent.nix` — hermes-agent and computer-use (`cua-driver`) wiring
+- `automata.nix` — the KubeVirt containerdisk guest profile (imports `virtualisation/containerdisk.nix`)
+
+## Hardware composition
+
+`modules/flake/nixos.nix` groups hardware modules per machine class, then each
+`mk<Host>NixosConfiguration` appends the host file:
+
+- **Beelink cluster** (`ashira`, `manash`, `nalsha`) — `nixos-hardware` common-cpu-intel +
+  common-pc-ssd, plus AI/base/cluster modules
+- **MS-S1 Max / Strix Halo** (`kushira`, `sashina`) — common-cpu-amd + common-gpu-amd; their
+  package sets instantiate `rocmSupport = true` beside `allowUnfree` (module-level
+  `nixpkgs.config` would not reach that instance)
+- **RPi cluster** (`fushi`, `minish` on rpi4, `nemishi` on rpi5)
+- **Workstation** (`nixtar`) — Intel + NVIDIA, imports the workstation module set
+- **Darwin** (`telsha`) — `nix-darwin` with `modules/darwin/profiles/`
+
+## Secrets
+
+`sops-nix`, files at `secrets/*.enc.yaml`. Hosts point `sops.defaultSopsFile` at their own file;
+there is no repo-owned secret schema. Never commit plaintext — see
+[docs/bitwarden-biometric.md](https://github.com/shikanime-labs/machines/blob/main/docs/bitwarden-biometric.md)
+for the graphical-host unlock wiring.
+
+## Deployment
+
+- **comin** pulls the flake on cluster nodes (GitHub and the Forgejo mirror) and switches
+  automatically; `system.autoUpgrade` covers the rest. Rename implications live in
+  [Operations](Operations).
+- **automata** ships as a NixOS qcow2 wrapped in an OCI image
+  (`packages.<system>.automata-oci-image`), run as a KubeVirt VM.
+
+Related in-repo docs: [network-interfaces.md](https://github.com/shikanime-labs/machines/blob/main/docs/network-interfaces.md),
+[rpi5-nixos.md](https://github.com/shikanime-labs/machines/blob/main/docs/rpi5-nixos.md),
+[inference.md](https://github.com/shikanime-labs/machines/blob/main/docs/inference.md).
