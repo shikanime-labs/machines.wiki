@@ -19,6 +19,8 @@ deployment, and shared Home Manager modules. Fleet targets are NixOS, nix-darwin
 
 ## Process
 
+- [Troubleshooting](Troubleshooting) — Diagnostics per fleet failure class (node offline, crashloop, build break, observability) and the bug-report checklist.
+
 - [Process](Process) — Merge process: reviewer ruleset gates, squash-with-admin after maintainer LGTM, PR command workflow.
 
 ## Reference
