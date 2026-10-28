@@ -10,6 +10,7 @@
 - [Network Interfaces](network-interfaces)
 - [Network Performance](network-performance-remediation)
 - [Local Inference](inference)
+- [Automation: Cron and Webhook Flow](Automation)
 
 **Process**
 - [Process](Process)

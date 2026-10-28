@@ -16,6 +16,7 @@ deployment, and shared Home Manager modules. Fleet targets are NixOS, nix-darwin
 - [Network Interface Configuration](network-interfaces) — Network interface configuration across the fleet.
 - [Network Performance Remediation](network-performance-remediation) — Switching Flannel to host-gw to fix network performance.
 - [Local Inference](inference) — Local llama.cpp RPC inference setup on the Strix Halo nodes.
+- [Automation: Cron and Webhook Flow](Automation) — How cron jobs, webhook routes, alerts, and metrics flow to implemented, landed code on the automata receiver, with the human-in-the-loop gates and the record schemas.
 
 ## Process
 
