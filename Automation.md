@@ -42,7 +42,8 @@ flowchart TD
     D -->|nothing new| Z[Report only, zero artifacts]
     I --> R[sks-issue-refine: converge with assignees]
     R --> GO{Explicit go-ahead}
-    GO -->|yes| W[fresh jj workspace off main, commit, push, PR]
+    GO -->|yes| BRD[Automata board: Todo in human priority order]
+    BRD -->|human moves card to In Progress| W[Fresh jj workspace off main, commit, push, PR]
     GO -->|no| PARK[Issue parked for humans]
     W --> P[PR authored by yorha-operator]
     P --> HU{Human review submitted}
@@ -109,6 +110,18 @@ Live routes:
 | `github-mention` | `issue_comment`, `pull_request_review_comment` | action created/edited; body contains `@yorha-operator`; sender = `shikanime` only | sks-triage | Answer the mention |
 | `github-pr` | `pull_request` | action opened/reopened/synchronize/review_requested/edited; **not draft**; `mergeable` not false; **`yorha-operator` among requested reviewers**; sender allow-list | sks-pr-review | Review the PR |
 | `github-pr-land` | `pull_request_review` | action `submitted`; review state approved/commented/changes_requested; **PR author = `yorha-operator`**; **sender ≠ `yorha-operator`**; **reviewer association ∈ COLLABORATOR/MEMBER/OWNER** | sks-land | Squash-merge the PR after human review |
+| `github-project` | `projects_v2_item` | action `edited` only (created carries no `changes`); project `PVT_kwDOEX1U4M4BoW9_` (Automata board); `content_type` Issue; **Status field `field_node_id` changed in `changes.field_value`**; sender = `shikanime` | sks-dev | Implement the issue whose card a human moved to `In Progress`; board position is the dispatch authorization |
+
+The project route carries the prioritization stage between refine and
+implementation: refined issues stay `Todo` on the Automata board in human
+priority order, and moving a card to `In Progress` is what wakes the dev
+loop. The run resolves the issue number from `content_node_id` via the
+GraphQL node API (the payload carries node ids, not issue numbers), clones
+through the dev loop, lands small fastlane-eligible work and leaves bigger
+work as a reviewed PR. It never writes to the board — the receiver token
+holds no project scope, and status flips to `Done` stay a native project
+workflow. Registration: one `projects_v2_item` org hook per org pointing at
+`/webhooks/github-project`.
 
 ## Source classes to destinations
 
@@ -124,6 +137,7 @@ Live routes:
 | Bot mention | webhook | github-mention | answer via `gh` |
 | PR requesting bot review | webhook | github-pr | review posted on the PR via `gh` |
 | Human review on a bot PR | webhook | github-pr-land | squash merge via `gh` |
+| Issue card moved to `In Progress` on the Automata board | webhook | github-project | dev loop: implementation, small work fastlaned, bigger work as a reviewed PR |
 
 ## Human-in-the-loop gates
 
@@ -131,6 +145,11 @@ State changes on GitHub require a human at one of these points:
 
 - **Refinement gate** — the refine route's prompt states implementation needs
   an explicit go-ahead; a bot-assigned issue produces convergence, never code.
+- **Dispatch gate** — refined issues stay `Todo` on the Automata board; a
+  human moving a card to `In Progress` is the only webhook that starts the
+  dev loop, so human board order decides what gets built when. Bot card
+  moves are filter-dropped (sender allow-list), so automation can never
+  self-authorize work.
 - **Review gate** — the PR-land route fires only on a review submitted by a
   human: `sender.login ≠ yorha-operator` blocks the bot approving itself,
   `review.author_association ∈ COLLABORATOR/MEMBER/OWNER` blocks drive-by
