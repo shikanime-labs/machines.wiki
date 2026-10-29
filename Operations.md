@@ -52,7 +52,8 @@ skill/catalog skills keyed on host names and monitoring dashboards.
 - **Cluster nodes** pull via comin from the GitHub + Forgejo remote on a 600 s poll and
   auto-switch. `comin.exporter` feeds the metrics pipeline, so a node that stops converging shows
   up in monitoring.
-- **Non-cluster hosts** use `system.autoUpgrade` against `github:shikanime-labs/machines`.
+- **Non-cluster hosts** deploy manually (`nixos-rebuild switch --flake`); there is no
+  `system.autoUpgrade` timer — it was removed so comin is the only deployer.
   Weekly nix gc/optimise lives in `profiles/minimal.nix`.
 - **Workstations** deploy outside the cluster. comin is intentionally absent there.
 

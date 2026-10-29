@@ -29,8 +29,7 @@ imports profiles plus one hardware module. Darwin hosts use
 **Profiles are the shared wiring.** `modules/nixos/profiles/` and `modules/darwin/profiles/` hold
 the real configuration, layered by composition:
 
-- `minimal.nix` — home-manager defaults, weekly nix gc/optimise, `system.autoUpgrade` against
-  `github:shikanime-labs/machines`
+- `minimal.nix` — home-manager defaults, weekly nix gc/optimise
 - `base.nix` — imports `minimal`, Colemak at the OS level, flake features, sops-template nix config
 - `server.nix`, `workstation.nix`, `graphical.nix` — role layers
 - `nishir.nix` — cluster-node profile: br0 bridge, comin against the GitHub + Forgejo remotes on a
@@ -65,9 +64,9 @@ for the graphical-host unlock wiring.
 
 ## Deployment
 
-- **comin** pulls the flake on cluster nodes from GitHub and the Forgejo mirror and switches
-  automatically. `system.autoUpgrade` covers the rest. Rename implications live in
-  [Operations](Operations).
+- **comin** is the sole fleet deployer: it pulls the flake on cluster nodes from GitHub and the
+  Forgejo mirror and switches automatically. Workstations deploy manually — comin is intentionally
+  absent there. Rename implications live in [Operations](Operations).
 - **automata** ships as a NixOS qcow2 wrapped in an OCI image,
   `packages.<system>.automata-oci-image`, and runs as a KubeVirt VM.
 
