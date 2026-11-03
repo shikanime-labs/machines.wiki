@@ -78,7 +78,7 @@ Live inventory at `main`:
 | `a13c7b90e4f2` | daily-fleet-health-audit | `15 1 * * *` | sks-audit, sks-issue, sks-commit, sks-pr, sks-fastlane | Every sks-audit surface each run: GitHub security alerts, perimeter redteam, CI failures, alertmanager alerts, Flux readiness, Kubernetes warning events; files audit-gap proposals; **max 3 issues**, never closes or edits what it audits |
 | `84f435ca5d9e` | daily-github-triage | `30 1 * * *` | sks-triage, sks-issue | Triage across shikanime-labs, shikanime-studio, cloud-pi-native |
 | `886e812cac7f` | daily-github-cleanup | `45 1 * * *` | sks-gc | Repo cleanup sweep across the three orgs |
-| `3c7ce2a4c3e1` | 15m-github-notification-sweep | `2,17,32,47 * * * *` | sks-github-notif-sweep, sks-triage | Unread notification sweep, labs and studio; slot-offset from the daily block |
+| `3c7ce2a4c3e1` | hourly-github-notification-sweep | `23 * * * *` | sks-github-notif-sweep, sks-triage | Unread notification sweep, labs and studio; hourly slot-offset from the daily block |
 | `f077dc14361e` | daily-renovate-landing | `30 2 * * *` | sks-maintenance, sks-issue, sks-land | Landing pass over open renovate PRs in the three orgs |
 | `98bded605070` | monthly-sdlc-efficiency-audit | `0 3 1 * *` | sks-audit, sks-issue | SDLC metrics: census, untriaged scan, review and merge latency with bot rows split out, merged-PR residue, landing-gate stalls, stale branches; **max 3 issues**, each with a measured baseline; no fastlane |
 
@@ -129,7 +129,7 @@ status flips to `Done` stay a native project workflow. Registration: one
 | --- | --- | --- | --- |
 | Alertmanager alerts, Flux readiness, k8s warning events, CI failures, GitHub security alerts | cron | daily-fleet-health-audit | triaged issues, cap 3 |
 | SDLC metrics, process latency | cron | monthly-sdlc-efficiency-audit | issues with baselines, cap 3 |
-| Unread notifications | cron | 15m-github-notification-sweep | triage actions |
+| Unread notifications | cron | hourly-github-notification-sweep | triage actions |
 | Dependency PRs | cron | daily-renovate-landing | green PRs merged |
 | Wiki and docs drift | cron | daily-docs-sync | wiki commits, drift issues in websites |
 | Issue opened or edited | webhook | github-issue | triage run |
