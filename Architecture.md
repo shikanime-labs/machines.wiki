@@ -69,6 +69,11 @@ for the graphical-host unlock wiring.
   absent there. Rename implications live in [Operations](Operations).
 - **automata** ships as a NixOS qcow2 wrapped in an OCI image,
   `packages.<system>.automata-oci-image`, and runs as a KubeVirt VM.
+- **hermes-agent** ships as `packages.<system>.hermes-agent-oci-image`, a
+  dockerTools image (entrypoint `hermes gateway`, `HERMES_HOME=/var/lib/hermes`,
+  port 8644) built from the shared `pkgs/hermes-agent` derivation that the host
+  service also consumes, so fleet host and brain image build one package.
+  Consumed by manifests `apps/hermes-agent`.
 
 Related in-repo docs: [network-interfaces.md](https://github.com/shikanime-labs/machines/blob/main/docs/network-interfaces.md),
 [rpi5-nixos.md](https://github.com/shikanime-labs/machines/blob/main/docs/rpi5-nixos.md),
