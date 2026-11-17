@@ -39,7 +39,9 @@ the real configuration, layered by composition:
   workstations deploy outside the cluster
 - `ai.nix` / `agent.nix` — hermes-agent and computer-use wiring over `cua-driver`
 - `automata.nix` — the KubeVirt containerdisk guest profile. It imports
-  `virtualisation/containerdisk.nix`
+  `virtualisation/containerdisk.nix` and wires the `honcho` memory plugin onto
+  the hermes-agent service via `extraPlugins` / `extraPythonPackages`
+  (`ai.nix` supplies `honcho.json`)
 
 ## Hardware Composition
 
