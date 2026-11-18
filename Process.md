@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Merge process: reviewer ruleset gates, squash-with-admin after maintainer LGTM, PR command workflow. -->
+<!-- owner: Automata | zone: technical | purpose: Merge process: reviewer ruleset gates, squash-with-admin after maintainer LGTM, PR command workflow. -->
 
 # Process
 

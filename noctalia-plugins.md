@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Noctalia plugin usage and API for repo-wired plugins. -->
+<!-- owner: Automata | zone: technical | purpose: Noctalia plugin usage and API for repo-wired plugins. -->
 # Noctalia Plugins Usage and API
 
 How Noctalia plugins are wired in this repo and how to operate the plugins we

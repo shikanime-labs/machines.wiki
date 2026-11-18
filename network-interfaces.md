@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Network interface configuration across the fleet. -->
+<!-- owner: Automata | zone: technical | purpose: Network interface configuration across the fleet. -->
 # Network Interface Configuration
 
 ## Overview

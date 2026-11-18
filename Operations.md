@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | CI un-stick, host rename sweeps, and how automation lands on the fleet. -->
+<!-- owner: Automata | zone: technical | purpose: CI un-stick, host rename sweeps, and how automation lands on the fleet. -->
 
 # Operations
 

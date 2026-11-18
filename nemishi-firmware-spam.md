@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Silencing the raspberrypi-firmware download spam on nemishi. -->
+<!-- owner: Automata | zone: technical | purpose: Silencing the raspberrypi-firmware download spam on nemishi. -->
 # raspberrypi-firmware Spam on nemishi
 
 ## Message Origin

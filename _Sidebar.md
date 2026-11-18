@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Sidebar navigation mirroring the Home index. -->
+<!-- owner: Automata | zone: technical | purpose: Sidebar navigation mirroring the Home index. -->
 
 **[Home](Home)**
 

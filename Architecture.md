@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Fleet layout: hosts vs shared profiles, flake module tree, hardware composition, secrets and deployment wiring. -->
+<!-- owner: Automata | zone: technical | purpose: Fleet layout: hosts vs shared profiles, flake module tree, hardware composition, secrets and deployment wiring. -->
 
 # Architecture
 

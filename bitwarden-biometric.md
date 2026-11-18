@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | How the Bitwarden desktop fingerprint-unlock path is wired on NixOS. -->
+<!-- owner: Automata | zone: technical | purpose: How the Bitwarden desktop fingerprint-unlock path is wired on NixOS. -->
 # Bitwarden Biometric Unlock on NixOS
 
 This page covers how the fingerprint-unlock path for the Bitwarden desktop app is wired on

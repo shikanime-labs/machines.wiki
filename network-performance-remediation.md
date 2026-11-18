@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Flannel vxlan to host-gw remediation for network performance. -->
+<!-- owner: Automata | zone: technical | purpose: Flannel vxlan to host-gw remediation for network performance. -->
 # Network Performance Remediation — Flannel host-gw Backend
 
 ## Problem

@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Local llama.cpp RPC inference setup on the Strix Halo nodes. -->
+<!-- owner: Automata | zone: technical | purpose: Local llama.cpp RPC inference setup on the Strix Halo nodes. -->
 # Local Inference on Strix Halo Nodes
 
 ## llama.cpp RPC Rationale

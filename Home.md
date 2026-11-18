@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Categorized index of every wiki page with a one-line description. -->
+<!-- owner: Automata | zone: technical | purpose: Categorized index of every wiki page with a one-line description. -->
 
 # Machines Wiki
 

@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Raspberry Pi 5 NixOS boot research and solution. -->
+<!-- owner: Automata | zone: technical | purpose: Raspberry Pi 5 NixOS boot research and solution. -->
 # Raspberry Pi 5 NixOS Boot — Research and Solution
 
 ## Problem

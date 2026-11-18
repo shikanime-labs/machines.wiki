@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Root cause and fix for the nemishi NVMe probe timeout. -->
+<!-- owner: Automata | zone: technical | purpose: Root cause and fix for the nemishi NVMe probe timeout. -->
 # nemishi NVMe Probe Timeout — Root Cause & Fix
 
 ## Symptom

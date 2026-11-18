@@ -1,4 +1,4 @@
-<!-- owner Automata | zone technical | Fleet troubleshooting: diagnostics per failure class, and how to report a bug so it is actionable. -->
+<!-- owner: Automata | zone: technical | purpose: Fleet troubleshooting: diagnostics per failure class, and how to report a bug so it is actionable. -->
 
 # Troubleshooting
 
