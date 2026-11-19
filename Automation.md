@@ -73,7 +73,7 @@ Live inventory at `main`:
 
 | id | name | schedule | skills | Scope and caps |
 | --- | --- | --- | --- | --- |
-| `adfc09a25ae9` | daily-docs-sync | `45 0 * * *` | sks-wiki, sks-issue, sks-commit, sks-pr, sks-fastlane | Mirrors recent org changes into per-repo wikis, stalest first, **at most 2 wiki syncs per run**, rest deferred; then checks docs.shikanime.studio drift against manifests and cluster state |
+| `adfc09a25ae9` | daily-docs-sync | `45 0 * * *` | sks-doc, sks-issue, sks-commit, sks-pr, sks-fastlane | Mirrors recent org changes into per-repo wikis, stalest first, **at most 2 wiki syncs per run**, rest deferred; then checks docs.shikanime.studio drift against manifests and cluster state |
 | `3453978b1312` | weekly-fleet-efficiency-audit | `0 1 * * 1` | sks-issue | A2A brainstorm across reachable peers; ranks proposals; **max 3 issues** in shikanime-labs/manifests; proposals only, no PRs |
 | `a13c7b90e4f2` | daily-fleet-health-audit | `15 1 * * *` | sks-audit, sks-issue, sks-commit, sks-pr, sks-fastlane | Every sks-audit surface each run: GitHub security alerts, perimeter redteam, CI failures, alertmanager alerts, Flux readiness, Kubernetes warning events; files audit-gap proposals; **max 3 issues**, never closes or edits what it audits |
 | `84f435ca5d9e` | daily-github-triage | `30 1 * * *` | sks-triage, sks-issue | Triage across shikanime-labs, shikanime-studio, cloud-pi-native |
