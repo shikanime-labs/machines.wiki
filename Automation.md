@@ -15,8 +15,8 @@ effect is an explicit `gh` call from inside the run.
 
 | Artifact | Home | Rendered to |
 | --- | --- | --- |
-| Cron jobs, 8 records | `hermesHomeFiles."cron/jobs.json"` in `modules/nixos/profiles/automata.nix` | `/var/lib/hermes/.hermes/cron/jobs.json` on the guest |
-| Webhook routes, 5 entries | `settings.platforms.webhook.extra.routes` in the same file | `/var/lib/hermes/.hermes/config.yaml` on the guest |
+| Cron jobs, 10 records | `hermesHomeFiles."cron/jobs.json"` in `modules/nixos/profiles/automata.nix` | `/var/lib/hermes/.hermes/cron/jobs.json` on the guest |
+| Webhook routes, 6 entries | `settings.platforms.webhook.extra.routes` in the same file | `/var/lib/hermes/.hermes/config.yaml` on the guest |
 | Injected skills | [shikanime-labs/skills](https://github.com/shikanime-labs/skills) catalog, mounted read-only via `skills.external_dirs` | store path scanned by the gateway |
 | Org hooks | org-level on `shikanime-labs` and `shikanime-studio` | `https://automata-webhook.taila659a.ts.net/webhooks/<route>` → gateway `:8644` |
 | Profile-distributed jobs | `profiles/<name>/cron/jobs.json` in the skills repo — a separate store for other hosts; automata's jobs never live there | see the [skills wiki Architecture](https://github.com/shikanime-labs/skills/wiki/Architecture) |
@@ -32,7 +32,7 @@ live until that chain completes. Prove which revision serves by comparing
 
 ```mermaid
 flowchart TD
-    A[Cron timers - 8 jobs in automata.nix] --> G1[Enumerate sources: alerts, metrics, CI, notifications, renovate PRs, wiki drift]
+    A[Cron timers - 10 jobs in automata.nix] --> G1[Enumerate sources: alerts, metrics, CI, notifications, renovate PRs, wiki drift]
     B[Org webhook deliveries - labs and studio hooks] --> F[Route filters: event, action, field gates, sender allow-list]
     F -->|pass| G2[Agent run with injected skill]
     F -->|drop| X[Logged filtered, no run]
@@ -48,7 +48,7 @@ flowchart TD
     HU -->|approved by member or collaborator| L[github-pr-land route: squash merge]
     HU -->|changes requested| W
     L --> C[Issue closed N of N]
-    C --> DOC[daily-docs-sync mirrors the change into the wiki]
+    C --> DOC[domain docs-sync jobs mirror the change into docs/ and the wiki]
 ```
 
 Both intakes converge on the same ledger discipline: dedup against open
@@ -73,7 +73,9 @@ Live inventory at `main`:
 
 | id | name | schedule | skills | Scope and caps |
 | --- | --- | --- | --- | --- |
-| `adfc09a25ae9` | daily-docs-sync | `45 0 * * *` | sks-doc, sks-issue, sks-commit, sks-pr, sks-fastlane | Mirrors recent org changes into per-repo wikis, stalest first, **at most 2 wiki syncs per run**, rest deferred; then checks docs.shikanime.studio drift against manifests and cluster state |
+| `adfc09a25ae9` | daily-docs-sync-infra | `15 0 * * *` | sks-doc, sks-issue, sks-commit, sks-pr, sks-fastlane | Fleet infrastructure domain: machines, manifests, knix, tailnet, tailscale-gateway, dashboards, identities, devlib. Canonical detail lands in repo `docs/` via PR; the wiki stays a summary index. **At most 2 repo syncs per run**, stalest first, rest deferred |
+| `b17e4c93f0a2` | daily-docs-sync-tooling | `45 0 * * *` | sks-doc, sks-issue, sks-commit, sks-pr, sks-fastlane | Developer tooling domain: skills, actions, gitignore, wharf, xqbit, algorithm, minishells. Same doctrine and caps |
+| `c28f5d04e1b3` | daily-docs-sync-org | `15 1 * * *` | sks-doc, sks-issue, sks-commit, sks-pr, sks-fastlane | Org and product documentation domain: enhancements, both `.github` repos, colemak, dotfiles, websites. Only this domain also runs the docs.shikanime.studio drift check against manifests and cluster state |
 | `3453978b1312` | weekly-fleet-efficiency-audit | `0 1 * * 1` | sks-issue | A2A brainstorm across reachable peers; ranks proposals; **max 3 issues** in shikanime-labs/manifests; proposals only, no PRs |
 | `a13c7b90e4f2` | daily-fleet-health-audit | `15 1 * * *` | sks-audit, sks-issue, sks-commit, sks-pr, sks-fastlane | Every sks-audit surface each run: GitHub security alerts, perimeter redteam, CI failures, alertmanager alerts, Flux readiness, Kubernetes warning events; files audit-gap proposals; **max 3 issues**, never closes or edits what it audits |
 | `84f435ca5d9e` | daily-github-triage | `30 1 * * *` | sks-triage, sks-issue | Triage across shikanime-labs, shikanime-studio, cloud-pi-native |
@@ -82,8 +84,8 @@ Live inventory at `main`:
 | `f077dc14361e` | daily-renovate-landing | `30 2 * * *` | sks-maintenance, sks-issue, sks-land | Landing pass over open renovate PRs in the three orgs |
 | `98bded605070` | monthly-sdlc-efficiency-audit | `0 3 1 * *` | sks-audit, sks-issue | SDLC metrics: census, untriaged scan, review and merge latency with bot rows split out, merged-PR residue, landing-gate stalls, stale branches; **max 3 issues**, each with a measured baseline; no fastlane |
 
-Daily jobs sit on 15-minute staggers from 00:45 through 02:30 so long runs
-never contend with the 15-minute sweep.
+Daily jobs sit on 15-minute staggers from 00:15 through 02:30 so long runs
+never contend with the hourly sweep at :23.
 
 ## Webhook schema
 
@@ -131,7 +133,7 @@ status flips to `Done` stay a native project workflow. Registration: one
 | SDLC metrics, process latency | cron | monthly-sdlc-efficiency-audit | issues with baselines, cap 3 |
 | Unread notifications | cron | hourly-github-notification-sweep | triage actions |
 | Dependency PRs | cron | daily-renovate-landing | green PRs merged |
-| Wiki and docs drift | cron | daily-docs-sync | wiki commits, drift issues in websites |
+| Wiki and docs drift | cron | daily-docs-sync-infra / -tooling / -org | docs/ PRs, wiki commits, drift issues in websites |
 | Issue opened or edited | webhook | github-issue | triage run |
 | Issue assigned to the bot | webhook | github-refine | refinement only |
 | Bot mention | webhook | github-mention | answer via `gh` |
@@ -165,8 +167,9 @@ State changes on GitHub require a human at one of these points:
 
 The one deliberate exception: wiki pushes bypass branch protection by design,
 documented in the [skills wiki Process](https://github.com/shikanime-labs/skills/wiki/Process)
-doctrine. The daily-docs-sync job commits wiki updates directly, capped at 2
-wiki syncs per run.
+doctrine. The domain docs-sync jobs commit wiki updates directly, capped at 2
+repo syncs per run and domain; canonical technical detail still lands through
+`docs/` under PR review.
 
 ## Pure-agent loop
 
@@ -177,7 +180,7 @@ These paths run with no human in the cycle, bounded by the caps above:
   issues and the previous run output, so a clean sweep reports nothing new and
   produces zero artifacts.
 - Daily renovate landing → green dependency PRs merged.
-- Daily docs sync → wiki commits and drift issues.
+- Daily docs sync (three domain jobs) → docs/ PRs, wiki commits and drift issues.
 
 The loop closes on itself: each job's dedup ledger is its own previous output
 plus the issue tracker, so automation output becomes next cycle's input, and
