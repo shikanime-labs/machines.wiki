@@ -31,3 +31,5 @@ deployment, and shared Home Manager modules. Fleet targets are NixOS, nix-darwin
 - [nemishi NVMe Probe Timeout](nemishi-nvme-probe) — Root cause and fix for the nemishi NVMe probe timeout.
 - [Stopping the raspberrypi-firmware spam](nemishi-firmware-spam) — Silencing the raspberrypi-firmware download spam on nemishi.
 - [Raspberry Pi 5 NixOS Boot](rpi5-nixos) — Raspberry Pi 5 NixOS boot research and solution.
+- [Nix Build Dirs on RPi Peers](nix-build-dirs) — tmpfiles `d` + `L+` redirect of the Nix build dir to external disks.
+- [Rootless Docker on automata](automata-rootless-docker) — why the `hermes` user needs subuid/subgid ranges.

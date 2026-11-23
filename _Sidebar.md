@@ -21,3 +21,5 @@
 - [nemishi NVMe Probe](nemishi-nvme-probe)
 - [rp Firmware Spam](nemishi-firmware-spam)
 - [Raspberry Pi 5 Boot](rpi5-nixos)
+- [RPi Build Dirs](nix-build-dirs)
+- [automata Rootless Docker](automata-rootless-docker)
