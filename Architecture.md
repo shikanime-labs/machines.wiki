@@ -41,7 +41,9 @@ the real configuration, layered by composition:
 - `automata.nix` — the KubeVirt containerdisk guest profile. It imports
   `virtualisation/containerdisk.nix` and wires the `honcho` memory plugin onto
   the hermes-agent service via `extraPlugins` / `extraPythonPackages`
-  (`ai.nix` supplies `honcho.json`)
+  (`ai.nix` supplies `honcho.json`), and ships the Bitwarden CLI (`bw`) via
+  `extraPackages` so Hermes can auto-detect the cluster Vaultwarden as a
+  vault source
 
 ## Hardware Composition
 
