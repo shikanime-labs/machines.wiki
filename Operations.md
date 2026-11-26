@@ -30,7 +30,6 @@ For context, the CI shape under `.github/workflows/`:
 - `nix.yaml` — reusable. It runs `nix flake check --accept-flake-config --no-pure-eval`. CI uses
   these flags because pure eval fails on the comin / Nix access-token wiring.
 - `release.yaml` — push to `main`, release branches, or tags
-- `wakabox.yaml` — daily WakaTime gist cron
 
 ## Host Rename Sweeps
 
