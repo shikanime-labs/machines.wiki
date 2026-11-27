@@ -37,7 +37,10 @@ the real configuration, layered by composition:
   `ai`/`distributed`/`forgejo`/`server`/`wifi` and the `builder`/`nishir` users
 - `distributed.nix` — remote builders. `workstation.nix` deliberately omits comin because
   workstations deploy outside the cluster
-- `ai.nix` / `agent.nix` — hermes-agent and computer-use wiring over `cua-driver`
+- `ai.nix` / `agent.nix` — hermes-agent and computer-use wiring over `cua-driver`.
+  The fleet skills catalog reaches both hermes scopes: `inputs.skills.nixosModules.skills`
+  for system-scope services and `inputs.skills.homeModules.skills` in the shared
+  home-manager modules for home-manager-scope services (`shikanimedeva` on `telsha`)
 - `automata.nix` — the KubeVirt containerdisk guest profile. It imports
   `virtualisation/containerdisk.nix` and wires the `honcho` memory plugin onto
   the hermes-agent service via `extraPlugins` / `extraPythonPackages`
