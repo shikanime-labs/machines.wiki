@@ -41,6 +41,9 @@ the real configuration, layered by composition:
   The fleet skills catalog reaches both hermes scopes: `inputs.skills.nixosModules.skills`
   for system-scope services and `inputs.skills.homeModules.skills` in the shared
   home-manager modules for home-manager-scope services (`shikanimedeva` on `telsha`)
+  Official plugins ship verbatim from hermes-official-plugins as `pkgs/hermes-plugin-*`
+  derivations and reach every hermes profile via `extraPlugins` plus `plugins.enabled`
+  (`hermes-security`, `advanced-delegation`, `mcp-serve`, alongside `honcho`)
 - `automata.nix` — the KubeVirt containerdisk guest profile. It imports
   `virtualisation/containerdisk.nix` and wires the `honcho` memory plugin onto
   the hermes-agent service via `extraPlugins` / `extraPythonPackages`
