@@ -21,9 +21,9 @@ Supported `systems`: `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`.
 
 ## Hosts and Profiles
 
-**Hosts are minimal.** `hosts/<name>/configuration.nix` sets the hostname, static networking, and
+**Hosts are minimal.** `modules/nixos/hosts/<name>/configuration.nix` sets the hostname, static networking, and
 imports profiles plus one hardware module. Darwin hosts use
-`hosts/telsha/darwin-configuration.nix`. As an example, `hosts/kushira/configuration.nix` imports `profiles/agent.nix`, `profiles/nishir.nix`, and
+`modules/darwin/hosts/telsha/darwin-configuration.nix`. As an example, `modules/nixos/hosts/kushira/configuration.nix` imports `profiles/agent.nix`, `profiles/nishir.nix`, and
 `hardware/minisforum-ms-s1.nix`, then pins its IP.
 
 **Profiles are the shared wiring.** `modules/nixos/profiles/` and `modules/darwin/profiles/` hold

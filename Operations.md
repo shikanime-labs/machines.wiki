@@ -33,10 +33,10 @@ For context, the CI shape under `.github/workflows/`:
 
 ## Host Rename Sweeps
 
-Host names appear in far more places than `hosts/<name>/` — a rename is a sweep, not a file move.
+Host names appear in far more places than `modules/{nixos,darwin}/hosts/<name>/` — a rename is a sweep, not a file move.
 When renaming a fleet identifier, touch at least:
 
-- `hosts/<old>/` → `hosts/<new>/` — configuration, plus `facter.json` when present
+- `modules/{nixos,darwin}/hosts/<old>/` → `modules/{nixos,darwin}/hosts/<new>/` — configuration, plus `facter.json` when present
 - `modules/flake/nixos.nix` — the `mk<Host>NixosConfiguration` binding and the
   `nixosConfigurations.<name>` attrset entry
 - `secrets/<host>.enc.yaml` — sops file referenced via `sops.defaultSopsFile`

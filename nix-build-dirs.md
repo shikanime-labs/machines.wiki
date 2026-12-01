@@ -26,4 +26,4 @@ The `d` rule must come first: it creates the target so `L+` can replace an exist
 | minish | `/mnt/reimu` | `/mnt/reimu/nix/builds` |
 | nemishi | `/mnt/data` | `/mnt/data/nix/builds` |
 
-Rules live in `hosts/<host>/configuration.nix`. This replaced the `nix.settings.build-dir` approach from PR #1759; see PR #1765 for the landed change.
+Rules live in `modules/nixos/hosts/<host>/configuration.nix`. This replaced the `nix.settings.build-dir` approach from PR #1759; see PR #1765 for the landed change.

@@ -67,7 +67,7 @@ Google as an ISO code.
 | ------------- | ------ | ------- | -------------------------------------- |
 | `target_lang` | string | `en`    | Fallback target when no lang is given. |
 
-Override per host in `hosts/<host>/users/<user>/home-configuration.nix`:
+Override per host in `modules/nixos/hosts/<host>/users/<user>/home-configuration.nix`:
 `programs.noctalia.settings.plugins.target_lang = "ja";`. The exact key path depends
 on how the attrset is merged. Prefer setting it in the shared module or with
 `mkMerge`.
