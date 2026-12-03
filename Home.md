@@ -34,3 +34,4 @@ deployment, and shared Home Manager modules. Fleet targets are NixOS, nix-darwin
 - [Raspberry Pi 5 NixOS Boot](rpi5-nixos) — Raspberry Pi 5 NixOS boot research and solution.
 - [Nix Build Dirs on RPi Peers](nix-build-dirs) — tmpfiles `d` + `L+` redirect of the Nix build dir to external disks.
 - [Rootless Docker on automata](automata-rootless-docker) — why the `hermes` user needs subuid/subgid ranges.
+- [The automata vault workflow](automata-vault) — key storage, seeding logins and TOTP seeds, headless limits.
