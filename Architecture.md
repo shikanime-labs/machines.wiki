@@ -49,10 +49,7 @@ the real configuration, layered by composition:
   the hermes-agent service via `extraPlugins` / `extraPythonPackages`
   (`ai.nix` supplies `honcho.json`), and ships the Bitwarden CLI (`bw`) via
   `extraPackages` so Hermes can auto-detect the cluster Vaultwarden as a
-  vault source. The hermes vault keychain (`vault.key_storage: keychain`)
-  needs an OS keyring: `gnome.gnome-keyring.enable = true` provides the
-  dbus-activated Secret Service daemon, and `ai.nix` adds the `keychain`
-  extra dependency group (`keyring`) to the hermes-agent venv
+  vault source
 
 ## Hardware Composition
 
