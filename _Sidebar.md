@@ -24,3 +24,4 @@
 - [Raspberry Pi 5 Boot](rpi5-nixos)
 - [RPi Build Dirs](nix-build-dirs)
 - [automata Rootless Docker](automata-rootless-docker)
+- [automata Vault Workflow](automata-vault)
