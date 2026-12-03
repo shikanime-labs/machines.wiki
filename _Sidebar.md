@@ -9,6 +9,7 @@
 - [Operations](Operations)
 - [Network Interfaces](network-interfaces)
 - [Network Performance](network-performance-remediation)
+- [Nishir Audit Policy](nishir-audit-policy)
 - [Local Inference](inference)
 - [Automation: Cron and Webhook Flow](Automation)
 
