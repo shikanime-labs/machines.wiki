@@ -35,3 +35,11 @@ deployment, and shared Home Manager modules. Fleet targets are NixOS, nix-darwin
 - [Nix Build Dirs on RPi Peers](nix-build-dirs) — tmpfiles `d` + `L+` redirect of the Nix build dir to external disks.
 - [Rootless Docker on automata](automata-rootless-docker) — why the `hermes` user needs subuid/subgid ranges.
 - [The automata vault workflow](automata-vault) — key storage, seeding logins and TOTP seeds, headless limits.
+- [Hermes-Agent Build Pins](Hermes-Agent-Build-Pins) — why hermes-agent is pinned, the fork-free plugin override wrapper, and the Renovate ignore rules.
+
+## Contribution
+
+Blank issues are disabled (`.github/ISSUE_TEMPLATE/config.yml`). Usage
+questions go to
+[manifests Discussions](https://github.com/shikanime-labs/manifests/discussions)
+via the Question contact link.
