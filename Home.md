@@ -36,6 +36,7 @@ deployment, and shared Home Manager modules. Fleet targets are NixOS, nix-darwin
 - [Rootless Docker on automata](automata-rootless-docker) — why the `hermes` user needs subuid/subgid ranges.
 - [The automata vault workflow](automata-vault) — key storage, seeding logins and TOTP seeds, headless limits.
 - [Hermes-Agent Build Pins](Hermes-Agent-Build-Pins) — why hermes-agent is pinned, the fork-free plugin override wrapper, and the Renovate ignore rules.
+- [A2A Mesh](A2A-Mesh) — how fleet hermes-agent A2A peers find, authenticate and reach each other: shared peer table, directional boundary, ACL + app-layer enforcement.
 
 ## Contribution
 
