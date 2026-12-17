@@ -100,6 +100,7 @@ prompt stays one line imperative and the skill carries the procedure. Fields:
 | `skills` | first matching injected skill for the run |
 | `prompt` | one-line imperative with payload template keys |
 | `deliver` | `log` — output stays in guest logs; the run acts via `gh` itself |
+| `coalesce` | burst collapse per unit: `key`, `max_wait_seconds` 300, `window_seconds` 30; `key` is `issue.number` on `github-issue`, `github-refine`; `pull_request.number` on `github-pr`, `github-pr-land`; `repository.full_name` on `github-mention`, `github-project` |
 
 Live routes:
 
