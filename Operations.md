@@ -53,7 +53,7 @@ skill/catalog skills keyed on host names and monitoring dashboards.
   up in monitoring.
 - **Non-cluster hosts** deploy manually (`nixos-rebuild switch --flake`); there is no
   `system.autoUpgrade` timer — it was removed so comin is the only deployer.
-  Weekly nix gc/optimise lives in `profiles/minimal.nix`.
+  Daily nix gc and weekly optimise live in `profiles/minimal.nix`.
 - **Workstations** deploy outside the cluster. comin is intentionally absent there.
 
 Remote operation and verification recipes over SSH live in the in-repo

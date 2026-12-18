@@ -29,7 +29,7 @@ imports profiles plus one hardware module. Darwin hosts use
 **Profiles are the shared wiring.** `modules/nixos/profiles/` and `modules/darwin/profiles/` hold
 the real configuration, layered by composition:
 
-- `minimal.nix` — home-manager defaults, weekly nix gc/optimise
+- `minimal.nix` — home-manager defaults, daily nix gc and weekly optimise
 - `base.nix` — imports `minimal`, Colemak at the OS level, flake features, sops-template nix config
 - `server.nix`, `workstation.nix`, `graphical.nix` — role layers
 - `nishir.nix` — cluster-node profile: br0 bridge, comin against the GitHub + Forgejo remotes on a
