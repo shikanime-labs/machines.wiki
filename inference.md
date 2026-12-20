@@ -27,6 +27,21 @@ Target model: **DeepSeek V4 Flash 0731** — 284B total parameters, 13B active w
 The model loads locally on each node for its layer slice. Both nodes must have the same GGUF
 present locally before the inference service starts.
 
+## UM880 Plus Nodes
+
+`vorsha` (`192.168.1.92`), `silven` (`192.168.1.93`) and `dulva` (`192.168.1.94`) are
+Minisforum UM880 Plus hosts: Ryzen 7 8845HS with a Radeon 780M (gfx1103) and up to 96 GiB of
+DDR5. They are declared on the same path as the Halo nodes, with the hardware differences in
+`modules/nixos/hardware/minisforum-um880-plus.nix`:
+
+- One 2.5GbE NIC (`r8169`) renamed to `lan0` and bridged as `br0`; no bond, no Thunderbolt
+  peer link, no NIC tuning service.
+- `boot.kernelParams = [ "amdgpu.gttsize=98304" "ttm.pages_limit=25165824" "iommu=pt" ]` —
+  a 96 GiB GTT ceiling for the smaller unified memory.
+
+They hold no inference role yet. The secrets and rosters that join them to the mesh follow
+in #2088.
+
 ## Configuration
 
 GPU/ROCm acceleration lives entirely in
