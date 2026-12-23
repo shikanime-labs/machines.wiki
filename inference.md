@@ -29,7 +29,7 @@ present locally before the inference service starts.
 
 ## UM880 Plus Nodes
 
-`vorsha` (`192.168.1.92`), `silven` (`192.168.1.93`) and `dulva` (`192.168.1.94`) are
+`krensha` (`192.168.1.92`), `kirvesh` (`192.168.1.93`) and `tulvash` (`192.168.1.94`) are
 Minisforum UM880 Plus hosts: Ryzen 7 8845HS with a Radeon 780M (gfx1103) and up to 96 GiB of
 DDR5. They are declared on the same path as the Halo nodes, with the hardware differences in
 `modules/nixos/hardware/minisforum-um880-plus.nix`:
